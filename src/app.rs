@@ -1,4 +1,5 @@
 use crate::graphics::renderer::Renderer;
+use crate::graphics::camera::Camera;
 
 use glfw::{
     Action, Context, ContextCreationApi, InitHint,
@@ -10,12 +11,13 @@ pub fn run() {
     glfw::init_hint(InitHint::Platform(Platform::X11));
 
     let mut glfw = glfw::init(glfw::fail_on_errors)
-        .expect("Failed to initialize GLFW");
+        .expect("failed to initialize GLFW");
 
     glfw.set_error_callback(|error, description| {
         eprintln!("GLFW ERROR {:?}: {}", error, description);
     });
 
+	// linux hint
     glfw.window_hint(WindowHint::ContextCreationApi(
         ContextCreationApi::Native,
     ));
@@ -33,11 +35,18 @@ pub fn run() {
             "rust-render",
             glfw::WindowMode::Windowed,
         )
-        .expect("Failed to create OpenGL window");
+        .expect("failed to create OpenGL window");
 
+	// catch key and mouse
     window.make_current();
-    window.set_key_polling(true);
-    window.set_framebuffer_size_polling(true);
+	window.set_key_polling(true);
+	window.set_framebuffer_size_polling(true);
+	window.set_cursor_pos_polling(true);
+	window.set_mouse_button_polling(true);
+	window.set_focus_polling(true);
+	window.set_size_polling(true);
+
+	window.set_cursor_mode(glfw::CursorMode::Normal);
 
     // load OpenGL functions once the context is current.
     gl::load_with(|symbol| {
@@ -57,9 +66,58 @@ pub fn run() {
     }
 
     let renderer = Renderer::new();
+	let mut camera = Camera::new();
+
+	// let (win_w, win_h) = window.get_size();
+	// let center_x = win_w as f64 * 0.5;
+	// let center_y = win_h as f64 * 0.5;
+
+	// let mut first_mouse = true;
+	let mut mouse_captured = false;
+
+	let mut last_time = glfw.get_time();
 
     while !window.should_close() {
         glfw.poll_events();
+
+		let current_time = glfw.get_time();
+		let dt = (current_time - last_time) as f32;
+		last_time = current_time;
+
+		if window.get_key(Key::W) == Action::Press {
+			camera.move_forward(dt);
+		}
+		
+		if window.get_key(Key::S) == Action::Press {
+			camera.move_backward(dt);
+		}
+
+		if window.get_key(Key::D) == Action::Press {
+			camera.move_right(dt);
+		}
+
+		if window.get_key(Key::A) == Action::Press {
+			camera.move_left(dt);
+		}
+
+		let look_speed = 90.0 * dt;
+		let look_amount = look_speed / camera.sensitivity;
+
+		if window.get_key(Key::Left) == Action::Press {
+			camera.process_mouse(-look_amount, 0.0);
+		}
+
+		if window.get_key(Key::Right) == Action::Press {
+			camera.process_mouse(look_amount, 0.0);
+		}
+
+		if window.get_key(Key::Up) == Action::Press {
+			camera.process_mouse(0.0, -look_amount);
+		}
+
+		if window.get_key(Key::Down) == Action::Press {
+			camera.process_mouse(0.0, look_amount);
+		}
 
         for (_, event) in glfw::flush_messages(&events) {
             match event {
@@ -72,21 +130,67 @@ pub fn run() {
                     window.set_should_close(true);
                 }
 
+				WindowEvent::Key(Key::Tab, _, Action::Press, _) => {
+					mouse_captured = !mouse_captured;
+
+					if mouse_captured {
+						let (win_w, win_h) = window.get_size();
+						let center_x = win_w as f64 * 0.5;
+						let center_y = win_h as f64 * 0.5;
+
+						window.set_cursor_mode(glfw::CursorMode::Hidden);
+						window.set_cursor_pos(center_x, center_y);
+					} else {
+						window.set_cursor_mode(glfw::CursorMode::Normal);
+					}
+
+					// first_mouse = true;
+				}
+
                 WindowEvent::FramebufferSize(width, height) => {
                     unsafe {
                         gl::Viewport(0, 0, width, height);
                     }
                 }
 
+				WindowEvent::Focus(false) => {
+					window.set_cursor_mode(glfw::CursorMode::Normal);
+					mouse_captured = false;
+					// first_mouse = true;
+				}
+
+				WindowEvent::MouseButton(
+					glfw::MouseButton::Button1,
+					Action::Press,	
+					_,
+					) => {
+					let (win_w, win_h) = window.get_size();
+					let center_x = win_w as f64 * 0.5;
+					let center_y = win_h as f64 * 0.5;
+
+					window.set_cursor_mode(glfw::CursorMode::Hidden);
+					window.set_cursor_pos(center_x, center_y);
+
+					mouse_captured = true;
+					// first_mouse = true;
+				}
+
+				// WindowEvent::CursorPos(x, y) => {
+				// 	window.set_cursor_mode(glfw::CursorMode::Normal);
+				// }
                 _ => {}
             }
         }
 
         // ask our renderer to draw the frame.
-        let time = glfw.get_time() as f32;
 		let (width, height) = window.get_framebuffer_size();
 
-		renderer.render(time, width, height);
+		renderer.render(
+			current_time as f32,
+			width,
+			height,
+			&camera,
+		);
 
         // present the finished frame.
         window.swap_buffers();

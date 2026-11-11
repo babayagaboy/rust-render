@@ -66,7 +66,12 @@ impl Shader {
 				name.as_ptr(),
 			);
 
-			assert!(location != -1, "uniform not found");
+			assert!(
+				location != -1,
+				"Uniform '{}' not found in shader program {}",
+				name.to_string_lossy(),
+				self.id
+			);
 
 			gl::UniformMatrix4fv(
 				location,
