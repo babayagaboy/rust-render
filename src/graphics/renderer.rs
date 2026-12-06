@@ -74,11 +74,11 @@ impl Renderer {
 		
 
 		unsafe {
-		    gl::GenVertexArrays(1, &mut vao);
+			gl::GenVertexArrays(1, &mut vao);
     		gl::GenBuffers(1, &mut vbo);
 
 			gl::BindVertexArray(vao);
-    		gl::BindBuffer(gl::ARRAY_BUFFER, vbo);
+			gl::BindBuffer(gl::ARRAY_BUFFER, vbo);
 
 			gl::BufferData(
 				gl::ARRAY_BUFFER,
