@@ -6,4 +6,6 @@ edition = "2024"
 [dependencies]
 gl = "0.14"
 glam = "0.34"
-glfw = "0.63"
+glfw = "0.61.0"
+imgui = "0.12"
+imgui-glfw-rs = { version = "0.13.1", features = ["opengl"] }

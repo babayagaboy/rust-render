@@ -27,15 +27,15 @@ impl Shader {
 			// compile fragment shader (.frag)
 			let fragment_shader = gl::CreateShader(gl::FRAGMENT_SHADER);
 
-            let fragment_code = CString::new(fragment_source)
-                .expect("invalid fragment shader");
+			let fragment_code = CString::new(fragment_source)
+				.expect("invalid fragment shader");
 
-            gl::ShaderSource(
-                fragment_shader,
-                1,
-                &fragment_code.as_ptr(),
-                ptr::null(),
-            );
+			gl::ShaderSource(
+				fragment_shader,
+				1,
+				&fragment_code.as_ptr(),
+				ptr::null(),
+			);
 
 			gl::CompileShader(fragment_shader);
 		
@@ -82,9 +82,69 @@ impl Shader {
 		}
 	}
 
+	pub fn set_int(&self, name: &str, value: i32) {
+	let name = std::ffi::CString::new(name)
+		.expect("Invalid uniform name");
+
+	unsafe {
+		let location = gl::GetUniformLocation(
+			self.id,
+			name.as_ptr(),
+		);
+
+		assert!(
+			location != -1,
+			"Uniform '{}' not found",
+			name.to_string_lossy()
+		);
+
+		gl::Uniform1i(location, value);
+  		}
+	}
+
+	pub fn set_vec3(&self, name: &str, value: glam::Vec3) {
+		let name = std::ffi::CString::new(name)
+			.expect("Invalid uniform name");
+
+		unsafe {
+			let location = gl::GetUniformLocation(
+				self.id,
+				name.as_ptr(),
+			);
+
+			assert!(
+				location != -1,
+				"Uniform '{}' not found",
+				name.to_string_lossy()
+			);
+
+			gl::Uniform3f(location, value.x, value.y, value.z);
+		}
+	}
+
 	pub fn bind(&self) {
 		unsafe {
 			gl::UseProgram(self.id);
+		}
+	}
+
+	pub fn set_float(&self, name: &str, value: f32) {
+		let name = std::ffi::CString::new(name)
+			.expect("Invalid uniform name");
+
+		unsafe {
+			let location = gl::GetUniformLocation(
+				self.id,
+				name.as_ptr(),
+			);
+
+			assert!(
+				location != -1,
+				"Uniform '{}' not found",
+				name.to_string_lossy()
+			);
+
+			gl::Uniform1f(location, value);
 		}
 	}
 }

@@ -1,6 +1,9 @@
 use crate::graphics::renderer::Renderer;
 use crate::graphics::camera::Camera;
 
+use imgui::Context as ImguiContext;
+use imgui_glfw_rs::ImguiGLFW;
+
 use glfw::{
     Action, Context, ContextCreationApi, InitHint,
     Key, Platform, WindowEvent, WindowHint,
@@ -57,6 +60,14 @@ pub fn run() {
             })
     });
 
+	let mut imgui = ImguiContext::create();
+	imgui.set_ini_filename(None);
+
+	let mut imgui_glfw = ImguiGLFW::new(
+			&mut imgui,
+			&mut window,
+		).expect("failed to initialize ingui");
+
     glfw.set_swap_interval(glfw::SwapInterval::Sync(1));
 
     let (width, height) = window.get_framebuffer_size();
@@ -67,12 +78,17 @@ pub fn run() {
 
     let renderer = Renderer::new();
 	let mut camera = Camera::new();
+	
+	let mut mass: f32 = 0.5;
+	let mut steps: i32 = 160;
+	let mut angular_step: f32 = 0.03;
 
 	// let (win_w, win_h) = window.get_size();
 	// let center_x = win_w as f64 * 0.5;
 	// let center_y = win_h as f64 * 0.5;
 
 	// let mut first_mouse = true;
+
 	let mut mouse_captured = false;
 
 	let mut last_time = glfw.get_time();
@@ -120,7 +136,16 @@ pub fn run() {
 		}
 
         for (_, event) in glfw::flush_messages(&events) {
-            match event {
+			let captured = imgui_glfw.handle_event(
+				&mut imgui,
+				&event,
+			);
+
+			if captured {
+				continue;
+			}
+			
+			match event {
                 WindowEvent::Key(
                     Key::Escape,
                     _,
@@ -190,7 +215,23 @@ pub fn run() {
 			width,
 			height,
 			&camera,
+			mass,
+			steps,
+			angular_step,
 		);
+
+		// building the gui itself
+
+		{
+			let ui = imgui_glfw.frame(&mut window, &mut imgui);
+
+
+			// build the controls
+			crate::ui::draw(ui, &mut mass, &mut steps, &mut angular_step);
+		}
+
+		// finish the imgui and render it
+		imgui_glfw.draw(&mut imgui, &mut window);
 
         // present the finished frame.
         window.swap_buffers();

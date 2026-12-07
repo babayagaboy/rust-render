@@ -114,6 +114,9 @@ impl Renderer {
 		width: i32,
 		height: i32,
 		camera: &Camera,
+		mass: f32,
+		steps: i32,
+		angular_step: f32,
 	) {
 		if width <= 0 || height <= 0 {
 			return;
@@ -147,10 +150,17 @@ impl Renderer {
 
 			self.shader.bind();
 
-			self.shader.set_mat4(
-				"u_inverse_view_projection",
-				&inverse_view_projection,
-			);
+			self.shader.set_mat4("u_inverse_view_projection", &inverse_view_projection);
+
+			self.shader.set_vec3("u_camera_position", camera.position);
+
+			self.shader.set_float("u_mass", mass);
+
+			self.shader.set_int("u_steps", steps);
+
+			self.shader.set_float("u_angular_step", angular_step);
+
+			self.shader.set_mat4("u_inverse_view_projection", &inverse_view_projection);
 
 			gl::BindVertexArray(self.vao);
 			gl::DrawArrays(gl::TRIANGLES, 0, 3);
