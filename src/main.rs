@@ -1,6 +1,6 @@
 mod app;
-mod ui;
 mod graphics;
+mod ui;
 
 fn main() {
     app::run();
