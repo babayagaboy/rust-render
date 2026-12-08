@@ -248,22 +248,6 @@ The five geometry tests use a two-dimensional, double-precision CPU implementati
 | The dark center fills the window after moving | Move backward with `S` if you approached too closely, or relaunch to restore the starting pose. |
 | The controls or cursor seem hidden | The panel starts collapsed. Press `Tab` if the cursor is hidden, then click the **Black Hole Laboratory** title bar to expand it. |
 
-## Screenshot gallery
-
-Save additional screenshots in `docs/images/` using the filenames below, then remove the surrounding HTML comment markers to display each image on GitHub.
-
-### Accretion disk close-up
-
-> Add a low-angle view that shows the lensed far side of the disk and the difference in brightness across it.
-
-<!--
-![Low-angle view of the accretion disk bending around the black hole shadow](docs/images/accretion-disk.png)
--->
-
-### Background light lensing
-
-> Add a frame with the background emitter close to alignment and its stretched image visible near the shadow.
-
 <!--
 ![Background emitter stretched into an arc near the black hole shadow](docs/images/background-lensing.png)
 -->
